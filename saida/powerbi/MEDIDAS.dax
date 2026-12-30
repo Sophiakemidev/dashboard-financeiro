@@ -1,0 +1,39 @@
+// Medidas do Power BI. Crie cada uma em "Nova medida" na tabela fato_transacoes.
+// Os nomes das colunas são os dos CSVs desta pasta.
+
+Receitas =
+CALCULATE ( SUM ( fato_transacoes[valor] ), fato_transacoes[grupo] = "Receita" )
+
+Despesas =
+CALCULATE ( SUM ( fato_transacoes[valor] ), fato_transacoes[grupo] = "Despesa" )
+
+Resultado = [Receitas] - [Despesas]
+
+Taxa de poupança = DIVIDE ( [Resultado], [Receitas] )
+
+Investido =
+- CALCULATE ( SUM ( fato_transacoes[valor_com_sinal] ), fato_transacoes[grupo] = "Investimento" )
+
+// Saldo ao fim do período: o saldo informado pelo banco na última transação do período.
+// Ignora o filtro de categoria, porque saldo é da conta, não de uma categoria.
+Saldo ao fim do período =
+VAR UltimaData =
+    CALCULATE ( MAX ( fato_transacoes[data] ), REMOVEFILTERS ( dim_categorias ) )
+RETURN
+    CALCULATE (
+        MAX ( fato_transacoes[saldo_apos] ),
+        fato_transacoes[data] = UltimaData,
+        REMOVEFILTERS ( dim_categorias )
+    )
+
+Despesas mês anterior =
+CALCULATE ( [Despesas], DATEADD ( dim_calendario[data], -1, MONTH ) )
+
+Variação das despesas =
+DIVIDE ( [Despesas] - [Despesas mês anterior], [Despesas mês anterior] )
+
+Parte das despesas =
+DIVIDE ( [Despesas], CALCULATE ( [Despesas], REMOVEFILTERS ( dim_categorias ) ) )
+
+Ticket médio =
+DIVIDE ( [Despesas], CALCULATE ( COUNTROWS ( fato_transacoes ), fato_transacoes[grupo] = "Despesa" ) )

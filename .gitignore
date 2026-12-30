@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+saida/financeiro.db
+GUIA-DE-ESTUDO.md
+.vercel
+.env*
+dados/banco_digital/
+saida/banco_digital/

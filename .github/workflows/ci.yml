@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: pip install -r requirements.txt
+      - name: Testes de Python (limpeza, classificação e validação com SQL)
+        run: python -m pytest -q
+      - name: Testes do dashboard
+        run: node --test dashboard/agregacao.test.mjs
+      - name: Os dados publicados estão atualizados
+        run: |
+          python -m src.gerar_dados
+          python -m src.pipeline
+          git diff --exit-code -- dados/brutos dashboard/dados.json saida/powerbi
